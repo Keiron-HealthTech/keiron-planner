@@ -89,11 +89,12 @@ the ones in play are named by the decision ticket or by the person. So:
 
 ### Settle terms as they resolve
 
-When a term is resolved, settle it right there, in the words the session will carry. Don't
-batch these up: capture them as they happen.
+When a term is resolved, settle it right there, on the decision ticket, in the words the
+session will carry. Don't batch these up: capture them on the ticket as they happen.
 
-A domain glossary is totally devoid of implementation details. Do not treat it as a spec, a
-scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+The ticket records what the term means in the domain, never how it is implemented.
+The central domain glossary is never edited from this session: a settled term reaches it
+through the people who own it, starting from the ticket.
 
 ### Where the decision is recorded
 
