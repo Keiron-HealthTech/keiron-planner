@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 . scripts/_common.sh
 
-# Afirmaciones 55, 79, 81, 82, 84 y 85.
+# Afirmaciones 55, 79, 81, 82, 84, 85 y 88.
 
 COMMAND_FILE=commands/map-work.md
 COLLAPSE_SKILL=skills/map-collapse/SKILL.md
@@ -45,6 +45,11 @@ COMMAND_LANDING_ONLY='runs only the landing'
 CONTRACT_FILE=skills/_shared/map-contract.md
 UNLANDED_STATE='`sin aterrizar`'
 
+DOMAIN_SKILL=skills/domain-modeling/SKILL.md
+SETTLE_HEADING='### Settle terms as they resolve'
+SETTLE_ON_TICKET='settle it right there, on the decision ticket'
+GLOSSARY_NOT_EDITED='The central domain glossary is never edited from this session'
+
 # --- tercer tier: un grep sobre un archivo que falta no mira nada ---
 
 if [ ! -f "$COMMAND_FILE" ]; then
@@ -65,6 +70,10 @@ fi
 
 if [ ! -f "$PROPOSAL_FILE" ]; then
   bail "[82] falta $PROPOSAL_FILE; un ticket de Diseño no tiene rama de propuesta escrita y cae en las de código"
+fi
+
+if [ ! -f "$DOMAIN_SKILL" ]; then
+  bail "[88] falta $DOMAIN_SKILL; el destino de un término resuelto se probaría sobre un archivo que no está"
 fi
 
 if [ ! -f "$CONTRACT_FILE" ]; then
@@ -183,6 +192,20 @@ if [ "$token_rows" != 6 ]; then
   fail "[85] la tabla de tokens de $CONTRACT_FILE tiene $token_rows filas y tiene que tener seis: ni las entregas ni el estado sin aterrizar agregan un token"
 fi
 
+settle="$(awk -v h="$SETTLE_HEADING" '$0 == h {f=1; next} f && /^##/ {f=0} f' "$DOMAIN_SKILL")"
+if [ -z "$settle" ]; then
+  fail "[88] $DOMAIN_SKILL no tiene la subsección $SETTLE_HEADING, así que no dice adónde va un término resuelto"
+else
+  for literal in "$SETTLE_ON_TICKET" "$GLOSSARY_NOT_EDITED"; do
+    if ! printf '%s\n' "$settle" | grep -F -- "$literal" >/dev/null; then
+      fail "[88] la subsección $SETTLE_HEADING de $DOMAIN_SKILL no dice: $literal"
+    fi
+  done
+  if printf '%s\n' "$settle" | grep -F 'It is a glossary and nothing else' >/dev/null; then
+    fail "[88] la subsección $SETTLE_HEADING de $DOMAIN_SKILL todavía describe cómo se escribe el glosario, y se lee como permiso para escribirlo"
+  fi
+fi
+
 report
 
-echo "$CHECK_NAME: OK - $COMMAND_FILE nombra la prohibición de aterrizar en un corte con $DONE_STATUS, y el paso 3 de $COLLAPSE_SKILL lee $DELIVERIES_KEY en la tercera de sus negativas, con nueve pasos, y el paso 8 de $MAP_WORK_SKILL pasa $DELIVERY_FLAG y su paso 10 nombra la entrega que Diseño cierra a mano, y con hitl:design $PROTOTYPE_SKILL lleva a $PROPOSAL_FILE sin preguntar, con sus cuatro partes y una propuesta por defecto, y $MAP_WORK_SKILL aterriza una decisión cerrada de a una y nunca la de hitl:pm o hitl:design en su sesión, y $CONTRACT_FILE nombra las entregas y el estado sin aterrizar con seis tokens"
+echo "$CHECK_NAME: OK - $COMMAND_FILE nombra la prohibición de aterrizar en un corte con $DONE_STATUS, y el paso 3 de $COLLAPSE_SKILL lee $DELIVERIES_KEY en la tercera de sus negativas, con nueve pasos, y el paso 8 de $MAP_WORK_SKILL pasa $DELIVERY_FLAG y su paso 10 nombra la entrega que Diseño cierra a mano, y con hitl:design $PROTOTYPE_SKILL lleva a $PROPOSAL_FILE sin preguntar, con sus cuatro partes y una propuesta por defecto, y $MAP_WORK_SKILL aterriza una decisión cerrada de a una y nunca la de hitl:pm o hitl:design en su sesión, y $CONTRACT_FILE nombra las entregas y el estado sin aterrizar con seis tokens, y $DOMAIN_SKILL asienta un término resuelto en el ticket de decisión y nunca edita el glosario central"

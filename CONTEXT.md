@@ -276,8 +276,9 @@ Linear y corre su propio discovery loop desde ahí.
 
 La propiedad de las disciplinas compartidas sigue a la necesidad, no al orden en
 que se pensaron. Grilling, domain-modeling y prototype viven **en este plugin**,
-porque toda sesión de `/map-work` las usa y en SDD todavía no existen. SDD las
-importa cuando le hagan falta.
+porque toda sesión de `/map-work` las usa y en SDD todavía no existen. SDD tiene
+su propio contrato de dominio: lee el glosario por el puntero y escribe ADRs en el
+repo. domain-modeling cita su regla del puntero y no la copia.
 
 Lo que aporta este plugin y no existe en ningún otro lado: el mapa, la niebla,
 los tickets de decisión, el colapso y el adapter de Linear.
